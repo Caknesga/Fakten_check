@@ -36,8 +36,9 @@ faktencheck-ampel/
 4. Pin **BAware** via the puzzle icon.
 5. Use Chrome 127 or newer and allow the extension's requested access to Spiegel,
    Facebook and ScienceDirect.
-6. Open an article whose URL is listed in `demo-cases.js`. The popup opens as soon
-   as navigation starts, shows a simulated loading state for about three seconds,
+6. Open an article whose URL is listed in `demo-cases.js`. BAware tries to open
+   the popup when navigation starts. If it stays closed, click the BAware toolbar
+   icon. The popup shows a simulated loading state for about three seconds,
    then reveals the check result or a **Prepared demo rating** while the page
    text is still loading.
    Once the article loads, its text is checked automatically and the popup updates
@@ -45,7 +46,8 @@ faktencheck-ampel/
    Switching to an already loaded demo tab also starts a check. No API key is needed.
    The popup opens only while that article is the active tab in the focused window.
    Open **Check options** to check a link manually or change the highlight setting.
-7. Select **View details on the BAware website** to open the report for that demo page.
+7. Start the local report website using the command below, then select
+   **View details on the BAware website** to open the report for that demo page.
 
 ## Trying and editing demo cases
 
@@ -84,11 +86,18 @@ Run the local regression checks with `node --test`.
   Text matching and report caching happen in Chrome. Report links use the configured
   demo IDs.
 
-## Companion site
+## Local report website
 
-The popup uses `homepage_url` in `manifest.json` when a hosted report site is
-configured. With no hosted URL, the link opens the bundled `website/index.html`.
-Both versions use the reviews from `demo-cases.js`.
+From the repository folder, run:
+
+```sh
+node website/serve.cjs
+```
+
+Keep the server running and open [BAware reports](http://127.0.0.1:8765/) directly
+in your browser or from the popup’s **View details on the BAware website** link.
+The reports work without signing in or installing the extension. Open the website
+from the extension once to connect the check history in that Chrome profile.
 
 ## Roadmap
 - [ ] To be defined, one improvement step at a time

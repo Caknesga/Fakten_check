@@ -14,6 +14,8 @@ the claims selected for that demo. A prepared rating can appear while the page
 text is still loading. A gray light means there is no rating for the page.
 
 READ THE DETAILS
+Run node website/serve.cjs from the extension folder and leave it running.
+You can open the report website directly at http://127.0.0.1:8765/.
 Select View details on the BAware website at the bottom of the popup.
 Each demo report lists the reviewed quote, the assessment, and its references.
 Any original quote in another language is available below its translation.

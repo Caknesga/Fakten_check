@@ -4,13 +4,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
-const manifest = JSON.parse(read("manifest.json"));
-const runtimeLinks = {
-  getManifest: () => manifest,
-  getURL: file => "chrome-extension://demo/" + file
-};
+const extensionId = "abcdefghijklmnop".repeat(2);
 
-function demoWorker() {
+function demoWorker(cache = {}) {
+  let onExternalMessage;
   const context = vm.createContext({
     URL, Intl, console,
     importScripts: (...files) => files.forEach(file => vm.runInContext(read(file), context)),
@@ -20,15 +17,19 @@ function demoWorker() {
         onActivated: { addListener() {} },
         onRemoved: { addListener() {} }
       },
-      runtime: { onMessage: { addListener() {} } },
-      storage: { local: { get: async () => ({}) } }
+      runtime: {
+        onMessage: { addListener() {} },
+        onMessageExternal: { addListener: handler => { onExternalMessage = handler; } }
+      },
+      storage: { local: { get: async () => ({ cache }) } }
     }
   });
   vm.runInContext(read("background.js"), context);
   return {
     entry: vm.runInContext("DEMO_CASES[0]", context),
     entries: vm.runInContext("DEMO_CASES", context),
-    check: page => context.checkDemo(page)
+    check: page => context.checkDemo(page),
+    onExternalMessage
   };
 }
 
@@ -196,7 +197,7 @@ async function popupFixture({ loading = false, index = 0 } = {}) {
         } }]
       },
       runtime: {
-        ...runtimeLinks,
+        id: extensionId,
         sendMessage: async message => {
           assert.equal(message.type, "check");
           checks++;
@@ -279,7 +280,7 @@ async function automaticFixture(index = 0) {
         onRemoved: { addListener: fn => { events.removed = fn; } }
       },
       windows: { get: async () => ({ focused }) },
-      runtime: { ...runtimeLinks, onMessage: { addListener() {} } },
+      runtime: { id: extensionId, onMessage: { addListener() {} }, onMessageExternal: { addListener() {} } },
       action: {
         setIcon: async () => {}, setTitle: async () => {},
         openPopup: async options => { popups.push({ options, job: structuredClone(data.job) }); }
@@ -380,6 +381,37 @@ test("an immediately opened popup associates the report with the destination tab
   assert.ok(fixture.reportForTab(), "The marking controls must use the destination URL, not the previous page");
 });
 
+function reportFixture(hash = "", cache) {
+  const html = read("website/index.html");
+  const ids = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, new Element()]));
+  const location = { hash };
+  const window = new Element();
+  let onChanged;
+  const context = vm.createContext({
+    URL, location, window,
+    document: { getElementById: id => ids.get(id), createElement: () => new Element() },
+    chrome: cache && { storage: {
+      local: { get: async () => ({ cache }) },
+      onChanged: { addListener: handler => { onChanged = handler; } }
+    } }
+  });
+  for (const [, src] of html.matchAll(/<script src="([^"]+)">/g)) {
+    vm.runInContext(read(path.join("website", src)), context);
+  }
+  return {
+    ids,
+    navigate: hash => {
+      location.hash = hash;
+      window.listeners.hashchange();
+    },
+    updateCache: newValue => onChanged({ cache: { newValue } }, "local")
+  };
+}
+
+function descendants(node) {
+  return node.children.flatMap(child => [child, ...descendants(child)]);
+}
+
 test("the popup links to the matching demo report with its explanation and references", async () => {
   const { entries } = demoWorker();
   const tones = ["green", "red", "yellow"];
@@ -389,20 +421,15 @@ test("the popup links to the matching demo report with its explanation and refer
     popup.advance(3000);
     assert.equal(popup.ids.get("status").dataset.tone, tones[index]);
     const link = new URL(popup.ids.get("report-link").href);
-    assert.equal(link.origin, new URL(manifest.homepage_url || runtimeLinks.getURL("website/index.html")).origin);
+    assert.equal(link.origin, "http://127.0.0.1:8765");
+    assert.equal(link.pathname, "/website/index.html");
+    assert.equal(link.searchParams.get("extension"), extensionId);
     assert.equal(link.hash, "#" + entry.id);
 
-    const targets = { "case-list": new Element(), report: new Element() };
-    const context = vm.createContext({
-      URL, location: { hash: link.hash }, window: { addEventListener() {} },
-      document: { getElementById: id => targets[id], createElement: () => new Element() }
-    });
-    for (const [, src] of read("website/index.html").matchAll(/<script src="([^"]+)">/g)) {
-      vm.runInContext(read(path.join("website", src)), context);
-    }
-    const descendants = node => node.children.flatMap(child => [child, ...descendants(child)]);
-    const content = descendants(targets.report);
+    const { ids } = reportFixture(link.hash);
+    const content = descendants(ids.get("report"));
     assert.equal(content.find(node => node.id === "report-title").textContent, entry.title);
+    assert.ok(content.some(node => node.textContent === "No saved check"));
     for (const claim of entry.claims) {
       assert.ok(content.some(node => node.textContent === claim.explanation));
       for (const source of [...claim.supporting, ...claim.contradicting]) {
@@ -410,6 +437,52 @@ test("the popup links to the matching demo report with its explanation and refer
       }
     }
   }
+});
+
+test("only the local report website can request saved report data", async () => {
+  const cache = {};
+  const { entry, check, onExternalMessage } = demoWorker(cache);
+  cache[entry.url] = check({ url: entry.url, title: "Private tab title", text: entry.claims[0].quote });
+  const message = { type: "report-history" };
+  const origin = "http://127.0.0.1:8765";
+  for (const url of [origin + "/other", "http://127.0.0.1:9000/website/index.html"]) {
+    assert.equal(onExternalMessage(message, { origin: new URL(url).origin, url }, assert.fail), undefined);
+  }
+  const result = await new Promise(resolve => {
+    assert.equal(onExternalMessage(message, { origin, url: origin + "/website/index.html#spiegel" }, resolve), true);
+  });
+  assert.equal(result.cache[entry.url].checkedAt, cache[entry.url].checkedAt);
+  assert.equal(result.cache[entry.url].claims[0].quote, entry.claims[0].quote);
+  assert.equal(result.cache[entry.url].title, undefined);
+});
+
+test("report history uses saved checks newest first and updates when a check finishes", async () => {
+  const { entries, check } = demoWorker();
+  const cache = {};
+  const saveCheck = (entry, checkedAt) => {
+    const report = check({ url: entry.url, text: entry.claims[0].quote });
+    cache[entry.url.replace(/\/$/, "")] = { ...report, checkedAt };
+  };
+  saveCheck(entries[0], "2026-11-25T10:00:00.000Z");
+  saveCheck(entries[1], "2026-11-26T10:00:00.000Z");
+  const fixture = reportFixture("", cache);
+  await new Promise(resolve => setImmediate(resolve));
+  const links = id => fixture.ids.get(id).children.map(item => item.children[0]);
+  const report = () => descendants(fixture.ids.get("report"));
+  const reportTitle = () => report().find(node => node.id === "report-title").textContent;
+
+  assert.equal(fixture.ids.get("history-empty").hidden, true);
+  assert.deepEqual(links("history-list").map(link => link.href), ["#facebook", "#spiegel"]);
+  assert.equal(reportTitle(), entries[1].title);
+  assert.ok(report().some(node => node.textContent === "1 of 1 matched"));
+  assert.ok(report().some(node => node.dateTime === "2026-11-26T10:00:00.000Z"));
+
+  fixture.navigate("#spiegel");
+  saveCheck(entries[2], "2026-11-27T10:00:00.000Z");
+  fixture.updateCache(cache);
+  assert.deepEqual(links("history-list").map(link => link.href), ["#sciencedirect", "#facebook", "#spiegel"]);
+  assert.equal(links("history-list")[2].attributes["aria-current"], "true");
+  assert.equal(reportTitle(), entries[0].title);
 });
 
 test("activating an already loaded demo triggers a check", async () => {
@@ -492,4 +565,31 @@ test("delayed highlighting respects disabling marks or leaving the article", asy
     await fixture.settle();
     assert.equal(fixture.highlights.length, 0);
   }
+});
+
+test("popup retries preserve highlights when Chrome refuses to open the popup", async () => {
+  const fixture = await automaticFixture();
+  fixture.data.marksOn = true;
+  const { chrome } = fixture.context;
+  const executeScript = chrome.scripting.executeScript;
+  let clears = 0;
+  let attempts = 0;
+  chrome.scripting.executeScript = async options => {
+    if (options.func?.toString().includes("__fc?.clear()")) clears++;
+    return executeScript(options);
+  };
+  chrome.action.openPopup = async () => {
+    attempts++;
+    throw new Error("Chrome could not open the popup");
+  };
+  fixture.context.console = { ...console, warn() {} };
+
+  fixture.events.updated(7, { status: "complete" }, fixture.tab);
+  await fixture.settle();
+  fixture.advance(3000);
+  await fixture.settle();
+
+  assert.equal(attempts, 2);
+  assert.equal(fixture.highlights.length, 1);
+  assert.equal(clears, 1);
 });

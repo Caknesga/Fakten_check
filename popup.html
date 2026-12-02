@@ -30,6 +30,9 @@
     .scope { margin: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
     h1 { margin: 3px 0 6px; color: var(--status-ink); font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
     #status-description { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+    .status-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+    .status-heading h1 { flex: 1 1 0; min-width: min(100%, 80px); }
+    .website-score { margin: 0 0 0 auto; color: var(--status-ink); font-size: 24px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
     .traffic-light { display: grid; gap: 5px; padding: 7px; border-radius: 12px; background: #222d3c; }
     .traffic-light i { width: 11px; height: 11px; border-radius: 50%; background: #4a586d; }
     [data-tone="red"] .red { background: var(--red-light); }
@@ -64,7 +67,10 @@
       <div class="traffic-light" aria-hidden="true"><i class="red"></i><i class="yellow"></i><i class="green"></i></div>
       <div>
         <p class="scope" id="status-scope">Demo review</p>
-        <h1 id="status-title">Loading page status</h1>
+        <div class="status-heading">
+          <h1 id="status-title">Loading page status</h1>
+          <p class="website-score" title="Website score">76/100</p>
+        </div>
         <p id="status-description">Getting ready to check the current page.</p>
       </div>
     </section>
@@ -84,7 +90,7 @@
   </main>
 
   <footer>
-    <a id="report-link" href="website/index.html" target="_blank" rel="noopener noreferrer">View details on the BAware website</a>
+    <a id="report-link" href="http://127.0.0.1:8765/website/index.html" target="_blank" rel="noopener noreferrer">View details on the BAware website</a>
   </footer>
 
   <script src="demo-cases.js"></script>

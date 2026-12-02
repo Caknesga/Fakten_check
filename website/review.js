@@ -1,4 +1,5 @@
 const DEMO_LOADING_MS = 3000;
+const LOCAL_REPORT_URL = new URL("http://127.0.0.1:8765/website/index.html");
 
 const CLAIM_LABELS = {
   wahr: "Supported",
@@ -32,8 +33,8 @@ function demoForUrl(value) {
 }
 
 function reportUrl(demo) {
-  const homepage = safeUrl(chrome.runtime.getManifest().homepage_url);
-  const url = homepage || new URL(chrome.runtime.getURL("website/index.html"));
+  const url = new URL(LOCAL_REPORT_URL);
+  url.searchParams.set("extension", chrome.runtime.id);
   if (demo?.id) url.hash = demo.id;
   return url.href;
 }

@@ -28,9 +28,11 @@ async function openResultPopup(tabId, source, waitForLoad = true) {
         normUrl(tab.pendingUrl || tab.url) !== url) return;
     if (openedPopups.get(tabId) === url) return;
     openedPopups.set(tabId, url);
-    highlightRevealAt.set(tabId, { url, at: Date.now() + DEMO_LOADING_MS });
-    // Hide marks left from an earlier visit while the popup shows its loading state.
-    await clearMarks(tabId);
+    if (!waitForLoad && highlightRevealAt.get(tabId)?.url !== url) {
+      highlightRevealAt.set(tabId, { url, at: Date.now() + DEMO_LOADING_MS });
+      // Hide old marks once. A popup retry must preserve the new highlights.
+      await clearMarks(tabId);
+    }
     try {
       await chrome.action.openPopup({ windowId: tab.windowId });
     } catch (error) {
@@ -319,7 +321,12 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === "loading" || changeInfo.url) {
     autoChecked.delete(tabId);
     autoQueue.delete(tabId);
-    if (changeInfo.status === "loading") openedPopups.delete(tabId);
+    if (changeInfo.status === "loading") {
+      openedPopups.delete(tabId);
+      highlightRevealAt.delete(tabId);
+    } else if (highlightRevealAt.get(tabId)?.url !== normUrl(changeInfo.url)) {
+      highlightRevealAt.delete(tabId);
+    }
   }
   const destination = changeInfo.url || tab.pendingUrl || tab.url;
   if (tab.active && isDemoUrl(destination)) {
@@ -348,6 +355,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 chrome.tabs.onActivated.addListener(({ tabId }) => {
   autoChecked.delete(tabId);
   openedPopups.delete(tabId);
+  highlightRevealAt.delete(tabId);
   void chrome.tabs.get(tabId).then(tab => {
     const destination = tab.pendingUrl || tab.url;
     if (isDemoUrl(destination)) void openResultPopup(tabId, destination, false);
@@ -403,6 +411,26 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
       focusMark(message.tabId, message.i).then(ok => reply({ ok }));
       return true;
   }
+});
+
+chrome.runtime.onMessageExternal.addListener((message, sender, reply) => {
+  const page = safeUrl(sender.url);
+  if (message?.type !== "report-history" || sender.origin !== LOCAL_REPORT_URL.origin ||
+      page?.origin !== LOCAL_REPORT_URL.origin || page.pathname !== LOCAL_REPORT_URL.pathname) return;
+
+  void chrome.storage.local.get("cache").then(({ cache = {} }) => {
+    const reports = {};
+    for (const demo of DEMO_CASES) {
+      const key = normUrl(demo.url);
+      const saved = cache[key];
+      if (saved) {
+        const { checkedAt, claims, overall } = saved;
+        reports[key] = { checkedAt, claims, overall };
+      }
+    }
+    reply({ cache: reports });
+  }).catch(() => reply(null));
+  return true;
 });
 
 void chrome.storage.local.get("job").then(({ job }) => {
