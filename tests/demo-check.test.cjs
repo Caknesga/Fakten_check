@@ -236,7 +236,7 @@ test("popup starts with the real HTML and renders a completed active-tab demo", 
   await popup.submit();
   assert.equal(popup.checks(), 1);
   assert.equal(popup.requests(), 0);
-  assert.equal(popup.ids.get("status-title").textContent, "Claims supported");
+  assert.equal(popup.ids.get("status-title").textContent, "Looks solid");
   assert.equal(popup.ids.get("status").dataset.tone, "green");
   assert.equal(popup.ids.get("go").disabled, false);
   assert.equal(popup.ids.get("stop").hidden, true);
@@ -421,12 +421,20 @@ test("the popup links to the matching demo report with its explanation and refer
     popup.advance(3000);
     assert.equal(popup.ids.get("status").dataset.tone, tones[index]);
     const link = new URL(popup.ids.get("report-link").href);
+    assert.equal(popup.ids.get("check-link").href, link.href);
+    assert.equal(popup.ids.get("status-description").hidden, true);
     assert.equal(link.origin, "http://127.0.0.1:8765");
     assert.equal(link.pathname, "/website/index.html");
     assert.equal(link.searchParams.get("extension"), extensionId);
     assert.equal(link.hash, "#" + entry.id);
 
     const { ids } = reportFixture(link.hash);
+    if (entry.id === "sciencedirect") {
+      assert.equal(ids.get("example-report").hidden, false);
+      assert.equal(ids.get("report").hidden, true);
+      continue;
+    }
+    assert.equal(ids.get("example-report").hidden, true);
     const content = descendants(ids.get("report"));
     assert.equal(content.find(node => node.id === "report-title").textContent, entry.title);
     assert.ok(content.some(node => node.textContent === "No saved check"));
@@ -471,7 +479,7 @@ test("report history uses saved checks newest first and updates when a check fin
   const report = () => descendants(fixture.ids.get("report"));
   const reportTitle = () => report().find(node => node.id === "report-title").textContent;
 
-  assert.equal(fixture.ids.get("history-empty").hidden, true);
+  assert.equal(fixture.ids.get("sample-history").hidden, true);
   assert.deepEqual(links("history-list").map(link => link.href), ["#facebook", "#spiegel"]);
   assert.equal(reportTitle(), entries[1].title);
   assert.ok(report().some(node => node.textContent === "1 of 1 matched"));

@@ -82,9 +82,12 @@ function renderClaim(claim) {
 }
 
 const historyList = document.getElementById("history-list");
-const historyEmpty = document.getElementById("history-empty");
+const sampleHistory = document.getElementById("sample-history");
 const report = document.getElementById("report");
+const exampleReport = document.getElementById("example-report");
+const reportNav = document.getElementById("report-nav");
 const reportLinks = new Map();
+const example = DEMO_CASES.find(demo => demo.id === "sciencedirect");
 let history = new Map();
 let current;
 
@@ -107,7 +110,7 @@ function historyItem(demo, saved) {
 function renderHistory() {
   reportLinks.clear();
   historyList.replaceChildren(...Array.from(history, ([demo, saved]) => historyItem(demo, saved)));
-  historyEmpty.hidden = history.size > 0;
+  sampleHistory.hidden = history.size > 0;
 }
 
 function reportFact(label, value) {
@@ -121,11 +124,20 @@ function reportFact(label, value) {
 
 function renderPage() {
   const selected = DEMO_CASES.find(demo => "#" + demo.id === location.hash);
-  const latest = history.keys().next().value || DEMO_CASES[0];
+  const latest = history.keys().next().value || example;
   current = selected || (location.hash && current) || latest;
   for (const [demo, link] of reportLinks) {
     if (demo === current) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
+  }
+
+  const showExample = current === example;
+  exampleReport.hidden = !showExample;
+  reportNav.hidden = !showExample;
+  report.hidden = showExample;
+  if (showExample) {
+    document.title = "Worth a second look | BAware";
+    return;
   }
 
   const saved = history.get(current);
@@ -181,18 +193,13 @@ function connectLocalHistory() {
     // The link can still connect when browser storage is blocked.
   }
   if (!runtime?.sendMessage || !/^[a-p]{32}$/.test(extensionId || "")) {
-    historyEmpty.textContent = "Open this site from the BAware extension to connect your check history.";
     return;
   }
 
   async function refreshHistory() {
     try {
       const response = await runtime.sendMessage(extensionId, { type: "report-history" });
-      if (!response?.cache) {
-        historyEmpty.textContent = "Open BAware in Chrome to reconnect your check history.";
-        return;
-      }
-      historyEmpty.textContent = "Check a page in BAware to start your history.";
+      if (!response?.cache) return;
       loadHistory(response.cache);
       try {
         localStorage.setItem("baware-extension", extensionId);
@@ -200,7 +207,7 @@ function connectLocalHistory() {
         // The connection remains usable for this page.
       }
     } catch {
-      historyEmpty.textContent = "Open BAware in Chrome to reconnect your check history.";
+      // The sample history stays visible until saved checks become available.
     }
   }
 
@@ -221,11 +228,90 @@ if (storage?.local) {
   });
   storage.local.get("cache").then(({ cache }) => {
     if (!historyUpdated) loadHistory(cache);
-  }).catch(() => {
-    if (!historyUpdated) historyEmpty.textContent = "Check history is unavailable in this profile.";
-  });
+  }).catch(() => {});
 } else if (location.origin === LOCAL_REPORT_URL.origin) {
   connectLocalHistory();
-} else {
-  historyEmpty.textContent = "Open this report from the BAware extension to see your check history.";
 }
+
+const filters = document.getElementById("claim-filters");
+filters.addEventListener("click", event => {
+  const button = event.target.closest("button[data-filter]");
+  if (!button) return;
+  for (const filter of filters.querySelectorAll("button")) {
+    filter.setAttribute("aria-pressed", String(filter === button));
+  }
+  const kind = button.dataset.filter;
+  for (const claim of document.getElementById("example-claims").children) {
+    claim.hidden = kind !== "all" && claim.dataset.kind !== kind;
+  }
+});
+
+const reasonOptions = {
+  fake: { title: "Why does it feel fake to you?", tags: ["Numbers don't match", "No source given", "Looks AI-made", "Other outlets disagree"] },
+  unsure: { title: "What makes you unsure?", tags: ["Can't find the source", "Need more context", "Conflicting reports", "Unclear wording"] },
+  right: { title: "Why does it seem right to you?", tags: ["Source checks out", "Numbers match", "Clear methods", "Other outlets confirm it"] }
+};
+const readerVotes = document.getElementById("reader-votes");
+const tags = document.getElementById("reason-tags");
+const reason = document.getElementById("reason-input");
+const reasonStatus = document.getElementById("reason-status");
+
+readerVotes.addEventListener("change", event => {
+  const option = reasonOptions[event.target.value];
+  if (!option) return;
+  for (const label of readerVotes.querySelectorAll("label")) {
+    label.querySelector("small").textContent = label.querySelector("input").checked ? "Your vote" : "Choose";
+  }
+  document.getElementById("reason-title").textContent = option.title;
+  tags.replaceChildren(...option.tags.map(text => {
+    const tag = element("button", null, text);
+    tag.type = "button";
+    tag.setAttribute("aria-pressed", "false");
+    return tag;
+  }));
+  reasonStatus.textContent = "";
+});
+
+tags.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+});
+
+reason.addEventListener("input", () => {
+  document.getElementById("character-count").textContent = reason.value.length;
+  reasonStatus.textContent = "";
+});
+
+document.getElementById("add-reason").addEventListener("click", () => {
+  if (!reason.value.trim()) {
+    reason.focus();
+    return;
+  }
+  reasonStatus.textContent = "Reason entered for this preview.";
+});
+
+document.getElementById("reader-reasons").addEventListener("click", event => {
+  const button = event.target.closest(".reactions button");
+  if (!button) return;
+  const selected = button.getAttribute("aria-pressed") !== "true";
+  for (const reaction of button.parentElement.children) {
+    reaction.setAttribute("aria-pressed", String(reaction === button && selected));
+  }
+});
+
+document.getElementById("copy-citation").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  try {
+    await navigator.clipboard.writeText(document.getElementById("citation").innerText);
+    button.textContent = "Citation copied";
+  } catch {
+    button.textContent = "Select the citation to copy it";
+  }
+});
+
+document.getElementById("export-report").addEventListener("click", () => window.print());
+document.getElementById("export-ai").addEventListener("click", () => {
+  document.body.classList.add("print-ai");
+  window.print();
+  document.body.classList.remove("print-ai");
+});

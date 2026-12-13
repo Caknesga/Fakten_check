@@ -19,6 +19,17 @@ let reading = false;
 let manualError = "";
 let revealTimer = null;
 
+const VERDICT_HEADLINES = {
+  green: "Looks solid",
+  yellow: "Worth a second look",
+  red: "Think twice before sharing"
+};
+const COMMUNITY_DEMO = {
+  green: { fake: "3%", unsure: "7%", right: "91%", votes: "455 votes" },
+  yellow: { fake: "48%", unsure: "35%", right: "17%", votes: "143 votes" },
+  red: { fake: "77%", unsure: "17%", right: "6%", votes: "1,284 votes" }
+};
+
 function jobForUrl(url) {
   const key = normUrl(url);
   return key && key === normUrl(state.job?.url) ? state.job : null;
@@ -31,12 +42,27 @@ function reportForTab() {
   return (job?.status === "done" && job.report) || state.cache[key] || null;
 }
 
-function showStatus({ title, reason, tone = "neutral" }, scope = "Demo review", busy = false) {
+function showStatus({ title, reason = "", tone = "neutral" }, scope = "Demo review", busy = false) {
   $("status").dataset.tone = tone;
+  $("status").dataset.preview = String(scope === "Prepared demo rating");
   $("status").setAttribute("aria-busy", String(busy));
   $("status-scope").textContent = scope;
   $("status-title").textContent = title;
   $("status-description").textContent = reason;
+  $("status-description").hidden = !reason;
+
+  const reactions = COMMUNITY_DEMO[tone];
+  $("community").hidden = !reactions;
+  if (reactions) {
+    for (const [id, value] of Object.entries(reactions)) {
+      $("community-" + id).textContent = value;
+    }
+  }
+}
+
+function showReview(report, scope) {
+  const { tone, title } = reviewStatus(report);
+  showStatus({ title: VERDICT_HEADLINES[tone] || title, tone }, scope);
 }
 
 function paint() {
@@ -52,7 +78,9 @@ function paint() {
   const hostname = safeUrl(url)?.hostname.replace(/^www\./, "");
   $("site").textContent = hostname || "";
   $("site").hidden = !hostname;
-  $("report-link").href = reportUrl(demo);
+  const detailsUrl = reportUrl(demo);
+  $("check-link").href = detailsUrl;
+  $("report-link").href = detailsUrl;
   $("go").disabled = waiting || reading || state.job?.status === "running";
   $("stop").hidden = waiting || job?.status !== "running";
   $("marks").disabled = tab?.id == null;
@@ -73,30 +101,26 @@ function paint() {
 
   if (manualError || job?.status === "error") {
     const reason = manualError || (demo
-      ? "Make sure the page text is visible, then try again in Check options."
+      ? "Make sure the page text is visible, then refresh it to try again."
       : "This page is outside the set of demo reviews.");
     showStatus({ title: "Check unavailable", reason });
     return;
   }
 
   if (job?.status === "stopped") {
-    showStatus({ title: "Check stopped", reason: "You can try again in Check options." });
+    showStatus({ title: "Check stopped", reason: "Refresh the page to try again." });
     return;
   }
 
   const report = (job?.status === "done" && job.report) || (key && state.cache[key]);
   if (report) {
     const count = report.claims.length;
-    showStatus(reviewStatus(report), "Demo review · " + count + (count === 1 ? " matched claim" : " matched claims"));
+    showReview(report, "Demo review · " + count + (count === 1 ? " matched claim" : " matched claims"));
     return;
   }
 
   if (demo) {
-    const overview = reviewStatus(demo);
-    showStatus({
-      ...overview,
-      reason: "The page text has yet to be matched to this review."
-    }, "Prepared demo rating");
+    showReview(demo, "Prepared demo rating");
     return;
   }
 
@@ -219,6 +243,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
     // The page overview can still open without a stored report.
   }
   try {
+    if (await chrome.tabs.getCurrent?.()) {
+      $("options").hidden = false;
+      document.body.classList.add("options-page");
+    }
     [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   } catch {
     tab = null;

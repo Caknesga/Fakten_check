@@ -8,8 +8,10 @@
   <style>
     body {
       --layout-width: clamp(25px, var(--popup-width, 400px), 800px);
+      --side-padding: clamp(8px, calc(var(--layout-width) / 20), 20px);
       width: var(--layout-width);
-      padding: 18px clamp(8px, calc(var(--layout-width) / 20), 20px) 0;
+      position: relative;
+      padding: 18px var(--side-padding) 0;
       font-size: 14px;
       line-height: 1.5;
       overflow-wrap: anywhere;
@@ -20,30 +22,113 @@
     #site { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; overflow-wrap: anywhere; }
     .status {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: clamp(8px, calc(var(--layout-width) / 28), 14px);
-      align-items: center;
-      padding: clamp(8px, calc(var(--layout-width) / 25), 16px);
+      justify-items: center;
+      gap: 7px;
+      padding: 18px 10px 15px;
       border-radius: 12px;
       background: var(--status-bg);
+      text-align: center;
     }
     .scope { margin: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
-    h1 { margin: 3px 0 6px; color: var(--status-ink); font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+    .status:not([data-preview="true"]) .scope {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    h1 { margin: 1px 0 0; color: var(--ink); font-size: 17px; line-height: 1.25; }
     #status-description { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
-    .status-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-    .status-heading h1 { flex: 1 1 0; min-width: min(100%, 80px); }
-    .website-score { margin: 0 0 0 auto; color: var(--status-ink); font-size: 24px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
-    .traffic-light { display: grid; gap: 5px; padding: 7px; border-radius: 12px; background: #222d3c; }
-    .traffic-light i { width: 11px; height: 11px; border-radius: 50%; background: #4a586d; }
-    [data-tone="red"] .red { background: var(--red-light); }
-    [data-tone="yellow"] .yellow, [aria-busy="true"] .yellow { background: var(--yellow-light); }
-    [data-tone="green"] .green { background: var(--green-light); }
+    .website-score { margin: 3px 0 0; line-height: 1; white-space: nowrap; }
+    .score-value { font-size: 46px; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .score-total, .score-label { color: var(--muted); font-size: 12px; }
+    .score-label { margin: 0 0 2px; letter-spacing: .09em; text-transform: uppercase; }
+    .status[data-tone="neutral"] :is(.website-score, .score-label) { display: none; }
+    .traffic-light {
+      display: flex;
+      gap: clamp(6px, calc(var(--layout-width) / 26), 15px);
+      padding: 10px clamp(8px, calc(var(--layout-width) / 22), 18px);
+      border-radius: 999px;
+      background: #131d2e;
+    }
+    .traffic-light i {
+      --lamp-size: clamp(14px, calc(var(--layout-width) / 11), 33px);
+      width: var(--lamp-size);
+      height: var(--lamp-size);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--lamp-color) 20%, #131d2e);
+    }
+    .traffic-light .red { --lamp-color: var(--red-light); }
+    .traffic-light .yellow { --lamp-color: var(--yellow-light); }
+    .traffic-light .green { --lamp-color: var(--green-light); }
+    .status[data-tone="red"] .red,
+    .status[data-tone="yellow"] .yellow,
+    .status[data-tone="green"] .green,
+    .status[aria-busy="true"] .yellow {
+      background: var(--lamp-color);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamp-color) 30%, #131d2e);
+    }
     @media (prefers-reduced-motion: no-preference) {
       [aria-busy="true"] .yellow { animation: pulse 1s ease-in-out infinite alternate; }
       @keyframes pulse { to { opacity: .45; } }
     }
-    .options { padding: 11px 0; color: var(--muted); }
-    .options summary { width: fit-content; cursor: pointer; font-size: 13px; }
+    .check-link {
+      display: block;
+      margin: 12px 0 14px;
+      padding: 10px;
+      border-radius: 999px;
+      background: #131d2e;
+      color: #fff;
+      font-weight: 650;
+      text-align: center;
+      text-decoration: none;
+    }
+    .check-link:hover { background: #263650; }
+    .community { border-top: 1px solid var(--border); padding: 13px 0 12px; text-align: center; }
+    .community h2 { margin: 0 0 10px; font-size: 14px; }
+    .reactions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; }
+    .reaction { display: grid; grid-template-rows: subgrid; grid-row: span 2; justify-items: center; }
+    .reaction label { color: var(--muted); font-size: 11px; line-height: 1.3; cursor: pointer; }
+    .reaction-total { color: var(--status-ink); font-size: 13px; font-weight: 700; }
+    .reaction input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .reaction-icon {
+      display: grid;
+      place-items: center;
+      width: clamp(30px, calc(var(--layout-width) / 7), 45px);
+      aspect-ratio: 1;
+      margin: 0 auto 5px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--status-ink);
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .reaction label:hover .reaction-icon { border-color: var(--status-ink); }
+    .reaction input:focus-visible + .reaction-icon {
+      outline: 2px solid var(--link);
+      outline-offset: 3px;
+    }
+    .reaction input:checked + .reaction-icon {
+      border-color: transparent;
+      background: var(--status-ink);
+      color: var(--surface);
+    }
+    .community-meta {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: left;
+    }
+    .options { color: var(--muted); padding-bottom: 12px; }
+    .options-page { width: min(100%, 440px); margin-inline: auto; }
     form { display: grid; gap: 8px; margin: 12px 0; }
     .field { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -51,8 +136,8 @@
     button:disabled { opacity: .6; cursor: default; }
     .marks { display: flex; gap: 8px; align-items: center; cursor: pointer; }
     .marks input { margin: 0; accent-color: var(--link); }
-    footer { border-top: 1px solid var(--border); padding: 13px 0 15px; }
-    footer a { font-weight: 650; }
+    footer { border-top: 1px solid var(--border); padding: 11px 0 15px; text-align: center; }
+    footer a { font-size: 12px; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -62,31 +147,61 @@
     <span id="site" hidden></span>
   </header>
 
+  <section class="options" id="options" aria-label="Check options" hidden>
+    <form id="form">
+      <label for="url">Page link</label>
+      <input class="field" type="url" id="url" placeholder="https://example.com/article" autocomplete="off" required>
+      <div class="actions">
+        <button id="go" type="submit" disabled>Check link</button>
+        <button id="stop" type="button" hidden>Stop check</button>
+      </div>
+    </form>
+    <label class="marks"><input id="marks" type="checkbox" checked> Highlight claims on the page</label>
+  </section>
+
   <main>
     <section class="status" id="status" data-tone="neutral" role="status" aria-atomic="true">
       <div class="traffic-light" aria-hidden="true"><i class="red"></i><i class="yellow"></i><i class="green"></i></div>
-      <div>
-        <p class="scope" id="status-scope">Demo review</p>
-        <div class="status-heading">
-          <h1 id="status-title">Loading page status</h1>
-          <p class="website-score" title="Website score">76/100</p>
-        </div>
-        <p id="status-description">Getting ready to check the current page.</p>
-      </div>
+      <p class="website-score" aria-label="Demo score: 58 out of 100"><span class="score-value">58</span> <span class="score-total">/ 100</span></p>
+      <p class="score-label">Trustworthiness</p>
+      <p class="scope" id="status-scope">Demo review</p>
+      <h1 id="status-title">Loading page status</h1>
+      <p id="status-description">Getting ready to check the current page.</p>
     </section>
 
-    <details class="options">
-      <summary>Check options</summary>
-      <form id="form">
-        <label for="url">Page link</label>
-        <input class="field" type="url" id="url" placeholder="https://example.com/article" autocomplete="off" required>
-        <div class="actions">
-          <button id="go" type="submit" disabled>Check link</button>
-          <button id="stop" type="button" hidden>Stop check</button>
+    <a class="check-link" id="check-link" href="http://127.0.0.1:8765/website/index.html" target="_blank" rel="noopener noreferrer">Check for yourself</a>
+
+    <section class="community" id="community" aria-labelledby="community-title" hidden>
+      <h2 id="community-title">How does this page read to you?</h2>
+      <div class="reactions" role="radiogroup" aria-labelledby="community-title">
+        <div class="reaction" data-tone="red">
+          <label>
+            <input type="radio" name="reaction" value="fake" autocomplete="off">
+            <span class="reaction-icon" aria-hidden="true">×</span>
+            Feels fake
+          </label>
+          <span class="reaction-total" id="community-fake"></span>
         </div>
-      </form>
-      <label class="marks"><input id="marks" type="checkbox" checked> Highlight claims on the page</label>
-    </details>
+        <div class="reaction" data-tone="yellow">
+          <label>
+            <input type="radio" name="reaction" value="unsure" autocomplete="off">
+            <span class="reaction-icon" aria-hidden="true">?</span>
+            Not sure
+          </label>
+          <span class="reaction-total" id="community-unsure"></span>
+        </div>
+        <div class="reaction" data-tone="green">
+          <label>
+            <input type="radio" name="reaction" value="right" autocomplete="off">
+            <span class="reaction-icon" aria-hidden="true">✓</span>
+            Seems right
+          </label>
+          <span class="reaction-total" id="community-right"></span>
+        </div>
+      </div>
+      <p class="community-meta"><span id="community-votes"></span></p>
+    </section>
+
   </main>
 
   <footer>

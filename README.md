@@ -45,7 +45,8 @@ faktencheck-ampel/
    with the matching claims or an error if the prepared quotes are absent.
    Switching to an already loaded demo tab also starts a check. No API key is needed.
    The popup opens only while that article is the active tab in the focused window.
-   Open **Check options** to check a link manually or change the highlight setting.
+   Right-click the BAware toolbar icon and select **Options** to check a link
+   manually or change the highlight setting.
 7. Start the local report website using the command below, then select
    **View details on the BAware website** to open the report for that demo page.
 
@@ -53,7 +54,8 @@ faktencheck-ampel/
 
 - The current demo URLs cover Spiegel, Facebook, and ScienceDirect. Open the
   full URL, wait for the page to load, and dismiss any consent dialog.
-- You can also paste a configured URL into **Check options** and click **Check link**.
+- You can also paste a configured URL into the extension's **Options** page and
+  click **Check link**.
   Allow website access when prompted. If the publisher blocks fetching, open the
   article in the active tab and check it there.
 - Each case needs its article's URL and at least one claim. Copy `quote` as a
@@ -95,7 +97,11 @@ node website/serve.cjs
 ```
 
 Keep the server running and open [BAware reports](http://127.0.0.1:8765/) directly
-in your browser or from the popup’s **View details on the BAware website** link.
+in your browser or from either **Check for yourself** or **View details on the
+BAware website** in the popup. The ScienceDirect example uses the fixed score,
+claim counts, and community figures from the design mockup. Reader interactions
+are confined to the open page.
+
 The reports work without signing in or installing the extension. Open the website
 from the extension once to connect the check history in that Chrome profile.
 

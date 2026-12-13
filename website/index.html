@@ -3,50 +3,256 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Read the claims, explanations, and sources behind the BAware extension’s demo ratings.">
-  <title>Fact-check reports | BAware</title>
+  <meta name="description" content="BAware’s example detail report, with claims, score, sources, reader reactions, and tools.">
+  <title>Fact-check report | BAware</title>
   <link rel="icon" href="../icons/icon32.png" type="image/png">
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="reports.css">
 </head>
 <body>
-  <div class="shell">
-    <header class="site-header">
-      <span class="brand"><img src="../icons/icon128.png" width="56" height="56" alt=""> BAware</span>
-      <a href="#website-score">About the website score</a>
-    </header>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="brand" href="./index.html"><img src="../icons/icon32.png" width="23" height="23" alt=""> BAware</a>
+      <nav id="report-nav" aria-label="Report sections">
+        <a href="#claims">Claims</a><a href="#score">Score</a><a href="#sources">Sources</a><a href="#readers">Readers</a><a href="#tools">Tools</a>
+      </nav>
+      <button class="action outline" id="export-report" type="button">Export PDF</button>
+    </div>
+  </header>
 
-    <main>
-      <section class="intro" aria-labelledby="page-title">
-        <h1 id="page-title">Fact-check reports</h1>
-        <p>Review which claims BAware matched, how they were rated, and which sources the demo cites.</p>
-      </section>
-
-      <div class="reports">
-        <nav class="sidebar" aria-labelledby="history-title">
-          <h2 id="history-title">Check history</h2>
-          <p class="history-empty" id="history-empty">Check a page in BAware to start your history.</p>
-          <ul class="report-list" id="history-list"></ul>
-        </nav>
-        <article id="report" aria-labelledby="report-title"></article>
-      </div>
-
-      <section class="method" id="method" aria-labelledby="method-title">
-        <h2 id="method-title">How the demo works</h2>
-        <p>The extension compares quotes from these prepared reviews with the visible text on the page. Green means supported claims. Yellow means the evidence is unclear, a claim is misleading, or the check is partial. Red means the demo flags a claim as false.</p>
-        <p>The ratings cover selected claims. The reports use prepared references, and the page text stays in your browser.</p>
-      </section>
-
-      <section class="score-explanation" id="website-score" aria-labelledby="score-title">
-        <div class="score-value">76<small>/100</small></div>
-        <div>
-          <h2 id="score-title">What the website score means</h2>
-          <p>BAware displays this fixed demo score on every website. A site-specific credibility calculation is planned for a later version.</p>
-          <p>The traffic light reflects the prepared verdicts for the selected claims above.</p>
+  <main class="shell">
+    <div id="example-report">
+      <section class="hero report-section" aria-labelledby="example-title">
+        <div class="hero-score">
+          <div class="signal" role="img" aria-label="Yellow traffic light"><span></span><span class="active"></span><span></span></div>
+          <p><strong>58</strong> <span>/ 100 trustworthiness</span></p>
+        </div>
+        <div class="hero-copy">
+          <p class="meta">sciencedirect.com · checked 2 Dec 2026, 00:31</p>
+          <h1 id="example-title">Worth a second look</h1>
+          <p>“Vaccine mortality study – cohort analysis”: 6 of 9 claims hold up, but <strong>2 conflict with the sources the article cites</strong> – including its central number.</p>
+        </div>
+        <div class="hero-action">
+          <a class="action primary" href="https://www.google.com/search?q=%22Mortality%20rose%20clearly%20in%20the%20months%20after%20vaccination.%22%20OR%20%22The%20effect%20was%20strongest%20in%20people%20over%2065.%22" target="_blank" rel="noopener noreferrer"><span class="search-icon" aria-hidden="true"></span>Check for yourself</a>
+          <p class="meta">Opens the 2 conflicting claims in search</p>
         </div>
       </section>
-    </main>
-  </div>
+
+      <section class="report-section" id="claims" aria-labelledby="claims-heading">
+        <div class="section-intro">
+          <span class="section-number">01</span>
+          <h2 id="claims-heading">What the page claims</h2>
+          <p>Every statement we found, compared with what the sources actually say.</p>
+        </div>
+        <div>
+          <div class="filters" id="claim-filters" aria-label="Filter claims">
+            <button type="button" data-filter="all" aria-pressed="true">All 9</button>
+            <button type="button" data-filter="conflicting" aria-pressed="false">Conflicting 2</button>
+            <button type="button" data-filter="unclear" aria-pressed="false">Unclear 1</button>
+            <button type="button" data-filter="confirmed" aria-pressed="false">Confirmed 6</button>
+          </div>
+          <ul class="claim-list" id="example-claims">
+          <li class="claim-row" data-tone="red" data-kind="conflicting">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <blockquote>“Mortality rose clearly in the months after vaccination.”</blockquote>
+              <p><strong class="tone-text">Conflicts with source.</strong> The cited dataset shows no significant difference.</p>
+              <p class="meta">3 sources · 61 readers doubted this · <a href="https://www.google.com/search?q=Mortality%20rose%20clearly%20in%20the%20months%20after%20vaccination." target="_blank" rel="noopener noreferrer">Search this claim</a></p>
+            </div>
+          </li>
+          <li class="claim-row" data-tone="red" data-kind="conflicting">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <blockquote>“The effect was strongest in people over 65.”</blockquote>
+              <p><strong class="tone-text">Conflicts with source.</strong> The age breakdown in the dataset differs from Table 3.</p>
+              <p class="meta">2 sources · 22 readers doubted this · <a href="https://www.google.com/search?q=The%20effect%20was%20strongest%20in%20people%20over%2065." target="_blank" rel="noopener noreferrer">Search this claim</a></p>
+            </div>
+          </li>
+          <li class="claim-row" data-tone="yellow" data-kind="unclear">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <blockquote>“The results were confirmed by an independent team.”</blockquote>
+              <p><strong class="tone-text">Not clearly supported.</strong> No independent replication found so far.</p>
+              <p class="meta">1 source · 14 readers doubted this · <a href="https://www.google.com/search?q=The%20results%20were%20confirmed%20by%20an%20independent%20team." target="_blank" rel="noopener noreferrer">Search this claim</a></p>
+            </div>
+          </li>
+          <li class="claim-row" data-tone="green" data-kind="confirmed">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <blockquote>“Participants were followed for 24 months.”</blockquote>
+              <p><strong class="tone-text">Confirmed.</strong> Matches the registry entry and methods section.</p>
+              <p class="meta">2 sources · 1 reader doubted this · <a href="https://www.google.com/search?q=Participants%20were%20followed%20for%2024%20months." target="_blank" rel="noopener noreferrer">Search this claim</a></p>
+            </div>
+          </li>
+          <li class="claim-row" data-tone="green" data-kind="confirmed">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <blockquote>“The data come from a national health registry.”</blockquote>
+              <p><strong class="tone-text">Confirmed.</strong> Confirmed by the registry documentation.</p>
+              <p class="meta">2 sources · no doubts · <a href="https://www.google.com/search?q=The%20data%20come%20from%20a%20national%20health%20registry." target="_blank" rel="noopener noreferrer">Search this claim</a></p>
+            </div>
+          </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="report-section" id="score" aria-labelledby="score-heading">
+        <div class="section-intro">
+          <span class="section-number">02</span>
+          <h2 id="score-heading">Why 58?</h2>
+          <p>Five factors, each 0–100. Click a row to see what it measures and how this page scored.</p>
+        </div>
+        <div>
+          <details class="factor" data-tone="yellow" open>
+            <summary><strong>Claim accuracy</strong><span class="meta">40%</span><meter min="0" max="100" value="52" aria-label="Claim accuracy score"></meter><strong class="factor-value">52</strong><span class="chevron" aria-hidden="true"></span></summary>
+            <dl class="factor-detail">
+              <div><dt>What it measures</dt><dd>How many claims on the page match independent sources.</dd></div>
+              <div><dt>How we score it</dt><dd>Confirmed = 100, unclear = 50, conflicting = 0. Central claims (headline, key numbers) count more.</dd></div>
+              <div><dt>This page</dt><dd>6 confirmed, 1 unclear, 2 conflicting – including the central number.</dd></div>
+            </dl>
+          </details>
+          <details class="factor" data-tone="green">
+            <summary><strong>Source quality</strong><span class="meta">25%</span><meter min="0" max="100" value="72" aria-label="Source quality score"></meter><strong class="factor-value">72</strong><span class="chevron" aria-hidden="true"></span></summary>
+            <dl class="factor-detail">
+              <div><dt>What it measures</dt><dd>The quality of the sources cited by the page.</dd></div>
+              <div><dt>How we score it</dt><dd>Primary data and official records carry more weight.</dd></div>
+              <div><dt>This page</dt><dd>The page cites a registry and a dataset.</dd></div>
+            </dl>
+          </details>
+          <details class="factor" data-tone="red">
+            <summary><strong>AI-content signals</strong><span class="meta">15%</span><meter min="0" max="100" value="35" aria-label="AI-content signals score"></meter><strong class="factor-value">35</strong><span class="chevron" aria-hidden="true"></span></summary>
+            <dl class="factor-detail">
+              <div><dt>What it measures</dt><dd>Signals that text or media may have been generated or edited.</dd></div>
+              <div><dt>How we score it</dt><dd>Potential signals lower the example rating.</dd></div>
+              <div><dt>This page</dt><dd>Several signals warrant a closer look.</dd></div>
+            </dl>
+          </details>
+          <details class="factor" data-tone="yellow">
+            <summary><strong>Transparency</strong><span class="meta">10%</span><meter min="0" max="100" value="55" aria-label="Transparency score"></meter><strong class="factor-value">55</strong><span class="chevron" aria-hidden="true"></span></summary>
+            <dl class="factor-detail">
+              <div><dt>What it measures</dt><dd>How clearly the page identifies its evidence and methods.</dd></div>
+              <div><dt>How we score it</dt><dd>Clear attribution and access to methods improve the example score.</dd></div>
+              <div><dt>This page</dt><dd>Methods are available, but a key comparison needs checking.</dd></div>
+            </dl>
+          </details>
+          <details class="factor" data-tone="green">
+            <summary><strong>Recency</strong><span class="meta">10%</span><meter min="0" max="100" value="80" aria-label="Recency score"></meter><strong class="factor-value">80</strong><span class="chevron" aria-hidden="true"></span></summary>
+            <dl class="factor-detail">
+              <div><dt>What it measures</dt><dd>How current the cited evidence is.</dd></div>
+              <div><dt>How we score it</dt><dd>Newer relevant evidence receives more weight.</dd></div>
+              <div><dt>This page</dt><dd>The report includes recent sources.</dd></div>
+            </dl>
+          </details>
+          <div class="score-legend">
+            <code>0.40×52 + 0.25×72 + 0.15×35 + 0.10×55 + 0.10×80 = 57.6 → 58</code>
+            <span><b data-tone="green" class="tone-text">Green 70+</b> · <b data-tone="yellow" class="tone-text">Yellow 40–69</b> · <b data-tone="red" class="tone-text">Red under 40</b></span>
+          </div>
+          <div class="score-history">
+            <div class="trend" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+            <p><strong>64 → 58 since 28 Nov.</strong> Two newer sources contradicted the central number. Community votes never change the score.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="report-section" id="sources" aria-labelledby="sources-heading">
+        <div class="section-intro">
+          <span class="section-number">03</span>
+          <h2 id="sources-heading">Sources we compared</h2>
+          <p>Open any of them – the decision is yours.</p>
+        </div>
+        <div>
+          <table class="sources-table">
+            <thead><tr><th scope="col">Source</th><th scope="col">How reliable is this type of source?</th><th scope="col">What we used it for</th></tr></thead>
+            <tbody>
+            <tr><th scope="row"><a href="https://www.google.com/search?q=National%20health%20registry" title="Search for National health registry" target="_blank" rel="noopener noreferrer">National health registry</a><span>Official statistics</span></th><td><span class="reliability" data-tone="green">High reliability</span></td><td>used for 4 claims</td></tr>
+            <tr><th scope="row"><a href="https://www.google.com/search?q=Cited%20dataset%20(open%20repository)" title="Search for Cited dataset (open repository)" target="_blank" rel="noopener noreferrer">Cited dataset (open repository)</a><span>Primary data</span></th><td><span class="reliability" data-tone="green">High reliability</span></td><td>used for 3 claims</td></tr>
+            <tr><th scope="row"><a href="https://www.google.com/search?q=News%20agency%20fact%20check" title="Search for News agency fact check" target="_blank" rel="noopener noreferrer">News agency fact check</a><span>Journalism · fact-checking</span></th><td><span class="reliability" data-tone="green">High reliability</span></td><td>used for 2 claims</td></tr>
+            <tr><th scope="row"><a href="https://www.google.com/search?q=University%20press%20release" title="Search for University press release" target="_blank" rel="noopener noreferrer">University press release</a><span>Institutional communication</span></th><td><span class="reliability" data-tone="yellow">Medium reliability</span></td><td>used for 1 claim</td></tr>
+            <tr><th scope="row"><a href="https://www.google.com/search?q=Blog%20repost%20of%20the%20study" title="Search for Blog repost of the study" target="_blank" rel="noopener noreferrer">Blog repost of the study</a><span>Secondary · unverified</span></th><td><span class="reliability" data-tone="red">Low reliability</span></td><td>context only</td></tr>
+            </tbody>
+          </table>
+          <p class="source-legend meta"><b data-tone="green" class="tone-text">High</b> = primary data, official statistics, peer-reviewed research · <b data-tone="yellow" class="tone-text">Medium</b> = press releases, company or university communication · <b data-tone="red" class="tone-text">Low</b> = blogs, social posts, unverified reposts.</p>
+          <h3 class="related-title">Other pages on the same topic – their BAware score</h3>
+          <ul class="related-scores">
+            <li data-tone="green"><span class="dot"></span>Public health agency <strong>88 / 100</strong></li>
+            <li data-tone="green"><span class="dot"></span>News agency fact check <strong>84 / 100</strong></li>
+            <li data-tone="red"><span class="dot"></span>Viral blog repost <strong>19 / 100</strong></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="report-section" id="readers" aria-labelledby="readers-heading">
+        <div class="section-intro">
+          <span class="section-number">04</span>
+          <h2 id="readers-heading">What readers think</h2>
+          <p>143 anonymous votes. Pick your answer and tell others why – shown next to the score, never mixed into it.</p>
+        </div>
+        <div>
+          <div class="reader-votes" id="reader-votes" role="radiogroup" aria-label="How does this page read to you?">
+            <label class="vote-card" data-tone="red"><input type="radio" name="reader-vote" value="fake" checked autocomplete="off"><span><strong>48%</strong><b>Feels fake</b><small>Your vote</small></span></label>
+            <label class="vote-card" data-tone="yellow"><input type="radio" name="reader-vote" value="unsure" autocomplete="off"><span><strong>35%</strong><b>Not sure</b><small>Choose</small></span></label>
+            <label class="vote-card" data-tone="green"><input type="radio" name="reader-vote" value="right" autocomplete="off"><span><strong>17%</strong><b>Seems right</b><small>Choose</small></span></label>
+          </div>
+          <div class="reader-columns">
+            <div class="reader-form">
+              <h3><span id="reason-title">Why does it feel fake to you?</span> <span class="meta">Optional</span></h3>
+              <div class="tags" id="reason-tags">
+                <button type="button" aria-pressed="true">Numbers don't match</button><button type="button" aria-pressed="false">No source given</button><button type="button" aria-pressed="false">Looks AI-made</button><button type="button" aria-pressed="false">Other outlets disagree</button>
+              </div>
+              <textarea id="reason-input" aria-label="Your reason" maxlength="280" rows="3">The registry numbers I opened are lower than the ones in Table 3.</textarea>
+              <div class="reason-actions"><span class="meta"><span id="character-count">65</span> / 280 · anonymous</span><button class="action primary" id="add-reason" type="button">Add my reason</button></div>
+              <p class="meta" id="reason-status" role="status"></p>
+            </div>
+            <div>
+              <h3>Readers' reasons</h3>
+              <ul class="reader-reasons" id="reader-reasons">
+                <li data-tone="red"><span class="dot"></span><div><p>The mortality table cites the registry, but the registry numbers I opened are lower.</p><div class="reason-meta"><span class="meta">Feels fake · Numbers don't match</span><div class="reactions"><button type="button" aria-label="Helpful" aria-pressed="true">👍 25</button><button type="button" aria-label="Not helpful" aria-pressed="false">👎 3</button></div></div></div></li>
+                <li data-tone="yellow"><span class="dot"></span><div><p>Plausible design, but I could not find the independent replication they mention.</p><div class="reason-meta"><span class="meta">Not sure · Can't find the source</span><div class="reactions"><button type="button" aria-label="Helpful" aria-pressed="false">👍 11</button><button type="button" aria-label="Not helpful" aria-pressed="false">👎 1</button></div></div></div></li>
+                <li data-tone="green"><span class="dot"></span><div><p>Methods match the registry entry; only the press summary overstates it.</p><div class="reason-meta"><span class="meta">Seems right · Source checks out</span><div class="reactions"><button type="button" aria-label="Helpful" aria-pressed="false">👍 6</button><button type="button" aria-label="Not helpful" aria-pressed="false">👎 2</button></div></div></div></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <article id="report" class="recorded-report" aria-labelledby="report-title" hidden></article>
+
+      <section class="report-section" id="tools" aria-labelledby="tools-heading">
+        <div class="section-intro">
+          <span class="section-number">05</span>
+          <h2 id="tools-heading">Before you use it</h2>
+          <p>Share, cite or document it – safely.</p>
+        </div>
+      <div class="tool-grid">
+        <section class="tool-card"><h3>Before you share</h3>
+          <label><input type="checkbox"> I know who published this</label>
+          <label><input type="checkbox"> I opened the source behind the key number</label>
+          <label><input type="checkbox"> Other outlets report the same</label>
+        </section>
+        <section class="tool-card"><h3>Cite the original</h3><p>Cite the primary dataset, not the article's reading of it.</p>
+          <code id="citation">[AUTHOR] ([YEAR]). [DATASET TITLE]. [REPOSITORY].<br>doi.org/[DOI]</code>
+          <button class="action outline" id="copy-citation" type="button">Copy citation (APA)</button>
+        </section>
+        <section class="tool-card"><h3>AI-use report</h3><p>For your paper's AI declaration: what BAware's AI checked, when, with which model and sources.</p>
+          <button class="action primary" id="export-ai" type="button">Download PDF</button>
+        </section>
+        <section class="tool-card history"><h3>Your recent checks</h3>
+          <ul class="report-list" id="history-list"></ul>
+          <ul class="sample-history" id="sample-history">
+            <li data-tone="yellow"><span class="dot"></span><a href="#sciencedirect">sciencedirect.com</a><small>now</small></li>
+            <li data-tone="green"><span class="dot"></span><a href="#spiegel">spiegel.de</a><small>2 h</small></li>
+            <li data-tone="red"><span class="dot"></span><a href="#facebook">facebook.com</a><small>yesterday</small></li>
+            <li data-tone="green"><span class="dot"></span><span>tum.de</span><small>yesterday</small></li>
+          </ul>
+          <p class="meta">Stored only on your device</p>
+        </section>
+      </div>
+    </section>
+
+    <footer class="footer"><p>BAware gives a nudge, not a verdict. Always check for yourself.</p><p>Demo report · values are illustrative</p></footer>
+    <section class="print-note"><h1>BAware AI-use report</h1><p>Report types: sample demo evidence and prepared claim reviews.</p><p>This prototype matches visible page quotes to prepared reviews. It uses no live AI model and performs no live source research.</p><p>The figures in the ScienceDirect design example are illustrative.</p></section>
+  </main>
 
   <script src="../demo-cases.js"></script>
   <script src="review.js"></script>

@@ -5,7 +5,7 @@ const DEMO_CASES = [
     url: "https://www.spiegel.de/wirtschaft/ukraine-schiesst-grosses-russisches-industriegebiet-in-brand-a-6fbf0df7-642d-47c8-a121-4f68d281d873",
     claims: [
       {
-        quote: "Angriffsdrohnen haben ein wichtiges russisches Industriegebiet 1000 Kilometer östlich von Moskau getroffen.",
+        quote: "Angriffsdrohnen haben ein wichtiges russisches Industriegebiet 1000 Kilometer östlich von Moskau getroffen.Angriffsdrohnen haben ein wichtiges russisches Industriegebiet 1000 Kilometer östlich von Moskau getroffen. US-Präsident Trump bereitet sich derweil auf einen Gipfel mit Putin und Xi vor. Mit bei der Reise: Elon Musk.",
         translation: "Attack drones struck an important Russian industrial area 1,000 kilometers east of Moscow.",
         verdict: "wahr", // Supported
         explanation: "Der Spiegel reports that attack drones struck an important industrial area about 1,000 kilometers east of Moscow. The demo includes Tagesschau as a supporting reference.",

@@ -24,12 +24,12 @@ HIGHLIGHTS
 Once the page text matches the demo quotes, the extension highlights them.
 Green means supported, red means false, and yellow means unclear or misleading.
 Hover on a quote to see its rating or click the quote to keep its report link open.
-Use Check options in the popup to change the highlight setting, or use Hide on
-the page to clear the current highlights.
+Right-click the BAware toolbar icon and select Options to change the highlight
+setting, or use Hide on the page to clear the current highlights.
 
 MANUAL CHECK
-Open Check options, enter a demo URL, and select Check link. If a website blocks
-retrieval in the popup, open that page and check it in its tab.
+Open BAware's Options page, enter a demo URL, and select Check link. If the
+website blocks retrieval, open the demo page directly for an automatic check.
 
 PRIVACY
 The browser reads the visible text of the demo page and compares it to the
