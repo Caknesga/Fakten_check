@@ -1,0 +1,42 @@
+{
+  "id": "sciencedirect",
+  "title": "Study comparing two COVID-19 vaccines",
+  "url": "https://www.sciencedirect.com/science/article/pii/S2590113326000556",
+  "claims": [
+    {
+      "quote": "Florida adults who received the BNT162b2 COVID-19 vaccine in the initial series had higher risk of 12-month all-cause, cardiovascular, COVID-19, and non-COVID-19 mortality compared to matched mRNA-1273 recipients, with differences in cardiovascular and COVID-19 mortality primarily driven by adults 60 and older.",
+      "verdict": "unklar",
+      "explanation": "The ScienceDirect article reports higher risks for some causes of death in its BNT162b2 group. The demo also lists ONS and NEJM references and leaves the comparison unresolved.",
+      "supporting": [
+        {
+          "title": "Office for National Statistics",
+          "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/deaths/bulletins/deathsinvolvingcovid19byvaccinationstatusengland/deathsoccurringbetween1januaryand31october2021"
+        }
+      ],
+      "contradicting": [
+        {
+          "title": "The New England Journal of Medicine",
+          "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2115463"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "tone": "yellow",
+    "light": "y",
+    "title": "Evidence unclear",
+    "reason": "The sources in the demo leave the claim unresolved.",
+    "label": "Unclear",
+    "reportUrl": "http://127.0.0.1:8765/website/index.html#sciencedirect"
+  },
+  "popup": {
+    "headline": "Worth a second look",
+    "reactions": {
+      "fake": "48%",
+      "unsure": "35%",
+      "right": "17%",
+      "votes": "143 votes"
+    },
+    "score": 58
+  }
+}
